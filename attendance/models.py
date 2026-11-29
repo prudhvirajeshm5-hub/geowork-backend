@@ -62,6 +62,7 @@ class AttendanceRecord(models.Model):
     outside_since = models.DateTimeField(null=True, blank=True)
     outside_minutes = models.PositiveIntegerField(default=0)
     working_minutes = models.PositiveIntegerField(default=0)
+    approved_overtime_minutes = models.PositiveIntegerField(default=0)
     # Set when this day's check-in happened outside any work area because
     # the employee had an approved OutdoorDutyRequest covering this date —
     # see attendance/services.py's start_shift. Lets Reports distinguish a
@@ -197,3 +198,30 @@ class OutsideEvent(models.Model):
 
     def __str__(self):
         return f"record {self.record_id}: left {self.left_at:%H:%M}"
+
+
+class OvertimeRequest(models.Model):
+    """Raised when an employee is still checked in after their scheduled shift
+    end. Admins approve (with a cap in minutes) or reject within the window.
+    See attendance/overtime.py for the rules."""
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+        EXPIRED = "EXPIRED", "Expired (no decision in time)"
+
+    record = models.OneToOneField(AttendanceRecord, on_delete=models.CASCADE, related_name="overtime_request")
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="overtime_requests")
+    scheduled_end = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    approved_minutes = models.PositiveIntegerField(default=0)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]

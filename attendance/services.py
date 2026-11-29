@@ -183,6 +183,9 @@ def end_shift(user, latitude, longitude, source=AttendanceSource.MANUAL):
     record.status = (
         AttendanceStatus.HALF_DAY if record.working_minutes < half_day_threshold else AttendanceStatus.PRESENT
     )
+    from .overtime import clamp_checkout_to_approval
+
+    clamp_checkout_to_approval(record)
     record.save()
     notification_services.notify_shift_end(record)
     return record

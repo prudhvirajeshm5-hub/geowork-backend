@@ -69,6 +69,40 @@ class CompanyRegisterSerializer(serializers.Serializer):
     timezone = serializers.CharField(max_length=64, required=False, allow_blank=True, default="Asia/Kolkata")
     registered_address = serializers.CharField(required=False, allow_blank=True)
 
+    branch_name = serializers.CharField(
+        max_length=255,
+        required=False,
+        default="Head Office"
+    )
+    branch_code = serializers.CharField(
+        max_length=20,
+        required=False,
+        default="HQ"
+    )
+    branch_address = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        default=""
+    )
+    city = serializers.CharField(
+        max_length=100,
+        required=False,
+        allow_blank=True,
+        default=""
+    )
+    state = serializers.CharField(
+        max_length=100,
+        required=False,
+        allow_blank=True,
+        default=""
+    )
+    country = serializers.CharField(
+        max_length=100,
+        required=False,
+        default="India"
+    )
+
+
     first_name = serializers.CharField(max_length=150)
     last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
     phone = serializers.CharField(max_length=20)

@@ -29,6 +29,10 @@ class NotificationType(models.TextChoices):
     OUTDOOR_DUTY_REQUESTED = "OUTDOOR_DUTY_REQUESTED", "Outdoor Duty Requested"
     OUTDOOR_DUTY_APPROVED = "OUTDOOR_DUTY_APPROVED", "Outdoor Duty Approved"
     OUTDOOR_DUTY_REJECTED = "OUTDOOR_DUTY_REJECTED", "Outdoor Duty Rejected"
+    OVERTIME_REQUESTED = "OVERTIME_REQUESTED", "Overtime Requested"
+    OVERTIME_APPROVED = "OVERTIME_APPROVED", "Overtime Approved"
+    OVERTIME_REJECTED = "OVERTIME_REJECTED", "Overtime Rejected"
+    OVERTIME_EXPIRED = "OVERTIME_EXPIRED", "Shift Closed At Scheduled End"
 
 
 class DeliveryStatus(models.TextChoices):

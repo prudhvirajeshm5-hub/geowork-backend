@@ -63,7 +63,7 @@ class RegisterCompanyView(APIView):
     throttle_classes = [OTPThrottle]
 
     def post(self, request):
-        from companies.models import Company
+        from companies.models import Company, Branch
         from django.db import transaction
         from django.utils.text import slugify
         from .models import Role
@@ -108,8 +108,33 @@ class RegisterCompanyView(APIView):
             user.set_password(data["password"])
             user.save()
 
+            branch = Branch.objects.create(
+                company=company,
+                name=data.get("branch_name", "Head Office"),
+                code=data.get("branch_code", "HQ"),
+                address=data.get("branch_address", ""),
+                city=data.get("city", ""),
+                state=data.get("state", ""),
+                country=data.get("country", "India"),
+            )
+
         return Response(
-            {"user": UserSerializer(user).data, **tokens_for_user(user)},
+            {
+                "company": {
+                    "id": company.id,
+                    "name": company.name,
+                    "slug": company.slug,
+                },
+                "branch": {
+                    "id": branch.id,
+                    "name": branch.name,
+                    "code": branch.code,
+                    "city": branch.city,
+                    "state": branch.state,
+                },
+                "user": UserSerializer(user).data,
+                **tokens_for_user(user),
+            },
             status=status.HTTP_201_CREATED,
         )
 

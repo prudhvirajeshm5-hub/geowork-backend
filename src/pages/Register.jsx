@@ -11,6 +11,12 @@ const EMPTY = {
   contact_phone: "",
   timezone: "Asia/Kolkata",
   registered_address: "",
+  branch_name: "Head Office",
+  branch_code: "HQ",
+  branch_address: "",
+  city: "",
+  state: "",
+  country: "India",
   first_name: "",
   last_name: "",
   phone: "",
@@ -110,6 +116,14 @@ export default function Register() {
               <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
             </select>
           </div>
+
+          <h3 style={{ margin: "20px 0 12px" }}>Your first branch</h3>
+          {field("Branch name", "branch_name", { required: true, placeholder: "Head Office" })}
+          {field("Branch code", "branch_code", { required: true, placeholder: "HQ" })}
+          {field("Branch address", "branch_address", { placeholder: "Street, area" })}
+          {field("City", "city", { placeholder: "Pune" })}
+          {field("State", "state", { placeholder: "Maharashtra" })}
+          {field("Country", "country", { required: true, placeholder: "India" })}
 
           <h3 style={{ margin: "20px 0 12px" }}>Your admin account</h3>
           {field("First name", "first_name", { required: true, autoComplete: "given-name" })}
