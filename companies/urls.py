@@ -1,4 +1,7 @@
+from django.urls import path
 from rest_framework.routers import DefaultRouter
+
+from .subscription_views import SubscriptionStatusView
 
 from . import views
 
@@ -12,4 +15,6 @@ router.register("designations", views.DesignationViewSet, basename="designation"
 router.register("shifts", views.ShiftTimingViewSet, basename="shift")
 router.register("working-days", views.WorkingDayViewSet, basename="working-day")
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("subscription/", SubscriptionStatusView.as_view(), name="subscription-status"),
+] + router.urls
