@@ -44,6 +44,17 @@ class EmployeeViewSet(viewsets.ModelViewSet):
                 {"detail": "This email address is already used by another account. Use a different email."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        from companies.subscription import can_add_employee
+
+        company = getattr(request.user, "company", None)
+        if company is not None:
+            allowed, used, limit = can_add_employee(company)
+            if not allowed:
+                return Response(
+                    {"detail": f"Your plan allows {limit} active employees and you have {used}. "
+                                "Upgrade to add more employees."},
+                    status=status.HTTP_402_PAYMENT_REQUIRED,
+                )
         try:
             return super().create(request, *args, **kwargs)
         except IntegrityError:
