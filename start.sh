@@ -1,5 +1,7 @@
 #!/bin/sh
 set -e
+# Enable PostGIS before migrating. Idempotent: safe on every deploy.
+python manage.py shell -c "from django.db import connection; connection.cursor().execute('CREATE EXTENSION IF NOT EXISTS postgis;')"
 python manage.py migrate --noinput
 if [ -n "$DJANGO_SUPERUSER_PHONE" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
   python manage.py createsuperuser --noinput || echo "Superuser already exists, skipping."
