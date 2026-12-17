@@ -25,3 +25,60 @@ services:
         sync: false
       - key: DJANGO_SUPERUSER_PASSWORD
         sync: false
+
+  - type: cron
+    name: geowork-shift-jobs
+    runtime: docker
+    plan: starter
+    schedule: "*/5 * * * *"
+    dockerCommand: python manage.py run_shift_jobs
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: geowork-db
+          property: connectionString
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: geowork-backend
+          envVarKey: SECRET_KEY
+      - key: DEBUG
+        value: "False"
+
+  - type: cron
+    name: geowork-mark-absentees
+    runtime: docker
+    plan: starter
+    schedule: "0 18 * * *"
+    dockerCommand: python manage.py mark_absentees
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: geowork-db
+          property: connectionString
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: geowork-backend
+          envVarKey: SECRET_KEY
+      - key: DEBUG
+        value: "False"
+
+  - type: cron
+    name: geowork-close-stale-shifts
+    runtime: docker
+    plan: starter
+    schedule: "0 * * * *"
+    dockerCommand: python manage.py close_stale_shifts
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: geowork-db
+          property: connectionString
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: geowork-backend
+          envVarKey: SECRET_KEY
+      - key: DEBUG
+        value: "False"
